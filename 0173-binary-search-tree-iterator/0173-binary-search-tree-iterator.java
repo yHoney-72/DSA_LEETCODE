@@ -1,25 +1,25 @@
-
 class BSTIterator {
-    int index ;
-    List<Integer>list;
+    Stack<TreeNode>stack;
     public BSTIterator(TreeNode root) {
-        index = -1;
-        list = new ArrayList<>();
-        inorder(root);
+        stack = new Stack<>();
+        pushS(root);
+
     }
-    private void inorder(TreeNode root){
-        if(root==null){
-            return ;
+    private void pushS(TreeNode root){
+        while(root!=null){
+            stack.push(root);
+            root = root.left;
         }
-        inorder(root.left);
-        list.add(root.val);
-        inorder(root.right);
     }
     public int next(){
-       return list.get(++index);
+        TreeNode node = stack.pop();
+        if(node.right!=null){
+            pushS(node.right);
+        }
+        return node.val;
     }
     
     public boolean hasNext() {
-      return index<list.size()-1;
+        return !stack.isEmpty();
     }
 }
