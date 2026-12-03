@@ -8,36 +8,66 @@
  * }
  */
 public class Codec {
-    int index = 0 ;
     // Encodes a tree to a single string.
     public String serialize(TreeNode root) {
-       return dfs(root);
+    StringBuilder sb = new StringBuilder();
+        if(root==null){
+            return "";
+        }
+        Queue<TreeNode>que = new LinkedList<>();
+        que.offer(root);
+        while(!que.isEmpty()){
+            int size = que.size();
+            for(int i=0;i<size;i++){
+                TreeNode node = que.poll();
+                if(node==null){
+                    sb.append("null").append(",");
+                    continue;
+                }
+                sb.append(node.val).append(",");
+                que.offer(node.left);
+                que.offer(node.right);
+            }
+        }
+        return sb.toString();
     }
 
     // Decodes your encoded data to tree.
     public TreeNode deserialize(String data) {
-      String[]arr = data.split(",");
-         index = 0 ;
-        return fun(arr);
-    }
-    private String dfs(TreeNode root){
-        if(root==null){
-            return "Null,";
-        }
-        String left = dfs(root.left);
-        String right = dfs(root.right);
-        return root.val+","+left+right;
-    }
-    private TreeNode fun(String[]arr){
-        if(arr[index].equals("Null")){
-            index++;
+        if(data==null||data.isEmpty()){
             return null;
         }
-        TreeNode root = new TreeNode(Integer.parseInt(arr[index]));
-        index++;
-        root.left = fun(arr);
-        root.right = fun(arr);
-        return root;
+        String nodes[]= data.split(",");
+        int []arr = new int[nodes.length];
+        for(int i =0;i<nodes.length;i++){
+            if(nodes[i].equals("null")){
+                arr[i] = -1001;
+            }else{
+                arr[i]= Integer.parseInt(nodes[i]);
+            }
+        }
+        TreeNode root = new TreeNode(arr[0]);
+        Queue<TreeNode>que = new LinkedList<>();
+        que.offer(root);
+        int i =1;
+        while(!que.isEmpty()&&i<arr.length){
+            TreeNode curr = que.poll();
+            if(i<arr.length&&arr[i]!=-1001){
+                curr.left = new TreeNode(arr[i]);
+                que.offer(curr.left);
+            }else{
+                curr.left =null;
+            }
+            i++;
+            if(i<arr.length&&arr[i]!=-1001){
+                curr.right = new TreeNode(arr[i]);
+                que.offer(curr.right);
+            }else{
+                curr.right = null;
+            }
+            i++;
+        }
+       return root;
     }
 }
 
